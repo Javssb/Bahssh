@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAND ARAB</title>
+
+<style>
+body{
+margin:0;
+overflow:hidden;
+font-family:Arial;
+background:black;
+}
+
+#shoot{
+position:fixed;
+bottom:40px;
+right:30px;
+width:90px;
+height:90px;
+border-radius:50%;
+border:none;
+background:red;
+color:white;
+font-size:30px;
+z-index:10;
+}
+
+#info{
+position:fixed;
+top:20px;
+left:20px;
+color:white;
+z-index:10;
+font-size:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="info">
+LAND ARAB 🔥<br>
+HP: 100
+</div>
+
+<button id="shoot">🔥</button>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+
+<script>
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xd2b48c);
+
+const camera = new THREE.PerspectiveCamera(
+75,
+window.innerWidth/window.innerHeight,
+0.1,
+1000
+);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const light = new THREE.DirectionalLight(0xffffff,1);
+light.position.set(5,10,5);
+scene.add(light);
+
+const groundGeometry = new THREE.PlaneGeometry(200,200);
+const groundMaterial = new THREE.MeshStandardMaterial({
+color:0xc2b280
+});
+
+const ground = new THREE.Mesh(
+groundGeometry,
+groundMaterial
+);
+
+ground.rotation.x = -Math.PI/2;
+scene.add(ground);
+
+const playerGeometry = new THREE.BoxGeometry(1,2,1);
+const playerMaterial = new THREE.MeshStandardMaterial({
+color:0x00ff00
+});
+
+const player = new THREE.Mesh(
+playerGeometry,
+playerMaterial
+);
+
+player.position.y = 1;
+scene.add(player);
+
+camera.position.set(0,5,8);
+
+const enemyGeometry = new THREE.BoxGeometry(1,2,1);
+const enemyMaterial = new THREE.MeshStandardMaterial({
+color:0xff0000
+});
+
+const enemy = new THREE.Mesh(
+enemyGeometry,
+enemyMaterial
+);
+
+enemy.position.set(5,1,0);
+scene.add(enemy);
+
+let moveForward=false;
+let moveBackward=false;
+let moveLeft=false;
+let moveRight=false;
+
+document.addEventListener('keydown',(e)=>{
+
+if(e.key==='w') moveForward=true;
+if(e.key==='s') moveBackward=true;
+if(e.key==='a') moveLeft=true;
+if(e.key==='d') moveRight=true;
+
+});
+
+document.addEventListener('keyup',(e)=>{
+
+if(e.key==='w') moveForward=false;
+if(e.key==='s') moveBackward=false;
+if(e.key==='a') moveLeft=false;
+if(e.key==='d') moveRight=false;
+
+});
+
+document.getElementById("shoot").onclick=()=>{
+
+const bulletGeometry = new THREE.SphereGeometry(0.2);
+const bulletMaterial = new THREE.MeshBasicMaterial({
+color:0xffff00
+});
+
+const bullet = new THREE.Mesh(
+bulletGeometry,
+bulletMaterial
+);
+
+bullet.position.copy(player.position);
+
+scene.add(bullet);
+
+function animateBullet(){
+
+bullet.position.z -= 0.5;
+
+if(bullet.position.distanceTo(enemy.position)<1){
+
+scene.remove(enemy);
+
+}
+
+requestAnimationFrame(animateBullet);
+
+}
+
+animateBullet();
+
+};
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+if(moveForward) player.position.z -=0.1;
+if(moveBackward) player.position.z +=0.1;
+if(moveLeft) player.position.x -=0.1;
+if(moveRight) player.position.x +=0.1;
+
+camera.position.x = player.position.x;
+camera.position.z = player.position.z + 8;
+
+camera.lookAt(player.position);
+
+renderer.render(scene,camera);
+
+}
+
+animate();
+
+window.addEventListener('resize',()=>{
+
+camera.aspect = window.innerWidth/window.innerHeight;
+
+camera.updateProjectionMatrix();
+
+renderer.setSize(window.innerWidth,window.innerHeight);
+
+});
+
+</script>
+
+</body>
+</html>
